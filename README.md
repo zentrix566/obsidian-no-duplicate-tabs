@@ -1,43 +1,55 @@
 # No Duplicate Tabs
 
-让 Obsidian 桌面端默认在新标签页打开文件，保留当前标签页。再次打开同一文件时，切换到工作区主区域中已有的标签页。
+[简体中文](README.zh-CN.md)
 
-## 使用方式
+Keep your current tab when opening files in Obsidian Desktop. If the file is already open in the main workspace, switch to its tab.
 
-- 从文件列表、内部链接、快速切换器或搜索结果正常打开文件时，插件优先复用已打开的标签页，其次使用当前空白标签页，最后才新建标签页。
-- 复用标签页时，标题、块引用等链接定位参数会继续传给目标标签页。
-- 通过修饰键、中键或菜单显式打开新标签页、分屏或浮窗时，使用 Obsidian 原生行为。浮窗中的导航、文件列表方向键预览和链接标签页也由 Obsidian 管理。
-- 禁用插件会恢复默认打开行为，已打开的标签页会保留。建议测试时先禁用旧的 Open in New Tab，避免两个插件同时包装打开流程。
+## Installation
 
-## 安装和开发
+Requires Obsidian Desktop 1.13.0 or later.
 
-需要 Obsidian 桌面端 1.13.0 或更新版本，以及 Node.js 22 和 npm。
+1. Download `main.js` and `manifest.json` from the [latest GitHub release](https://github.com/zentrix566/obsidian-no-duplicate-tabs/releases/latest).
+2. Create a `no-duplicate-tabs` folder inside `.obsidian/plugins/` in your vault and put both files in it. If your vault uses a custom configuration folder, use it in place of `.obsidian`.
+3. In Obsidian, go to **Settings → Community plugins** and enable **No Duplicate Tabs**.
+
+## Usage
+
+Open a note from the file explorer, then open a different note. The first note stays open in its tab. Open the first note again to switch back to its tab.
+
+- When you open a file normally from the file explorer, an internal link, the quick switcher, or search results, the plugin uses an existing tab for that file if available. Otherwise, it uses the current blank tab or opens a new one.
+- Links to headings and blocks still jump to the linked location when the plugin reuses a tab.
+- Modifier clicks, middle clicks, and menu actions that explicitly open a new tab, split, or pop-out window follow Obsidian's usual behavior. Obsidian also handles navigation inside pop-out windows, arrow-key previews in the file explorer, and linked tabs.
+- Disabling the plugin restores Obsidian's usual navigation and leaves open tabs in place. If you use Open in New Tab, disable it before testing this plugin so that both plugins don't intercept the same actions.
+
+## Development
+
+Building from source requires Node.js 22 and npm.
 
 ```bash
 npm ci
 npm run build
 ```
 
-把构建生成的 `main.js` 和项目根目录的 `manifest.json` 复制到测试库的 `.obsidian/plugins/no-duplicate-tabs/`。随后在 Obsidian 的「设置 → 第三方插件」中启用 **No Duplicate Tabs**。如果测试库使用了自定义配置目录，请将 `.obsidian` 替换为该目录。
+Copy the generated `main.js` and the root `manifest.json` into `.obsidian/plugins/no-duplicate-tabs/` in a test vault. If your vault uses a custom configuration folder, substitute it for `.obsidian`. In Obsidian, go to **Settings → Community plugins** and enable **No Duplicate Tabs**.
 
-| 命令 | 用途 |
+| Command | Purpose |
 | --- | --- |
-| `npm ci` | 按锁文件安装构建工具。 |
-| `npm run dev` | 监听源码并重新生成带源码映射的插件。 |
-| `npm run build` | 检查 TypeScript 并构建发布用的 `main.js`。 |
-| `npm run lint` | 使用 Obsidian 的 ESLint 规则检查源码。 |
-| `npm test` | 运行标签页路由和卸载回归测试。 |
+| `npm ci` | Install build dependencies from the lockfile. |
+| `npm run dev` | Watch the source and rebuild the plugin with source maps. |
+| `npm run build` | Type-check the source and build the release version of `main.js`. |
+| `npm run lint` | Check the source with Obsidian's ESLint rules. |
+| `npm test` | Run regression tests for tab navigation and plugin unload. |
 
-## 兼容与隐私
+## Compatibility and privacy
 
-插件在工作区布局就绪后包装公开的 `Workspace.getLeaf` 与 `WorkspaceLeaf.openFile`，以便在文件替换前选择目标标签页。调用其他打开路径的第三方插件，或同样包装这些方法的第三方插件，可能影响兼容性。插件在本地使用工作区的标签状态，无网络请求、遥测或自定义配置文件。
+After the workspace layout is ready, the plugin wraps the public `Workspace.getLeaf` and `WorkspaceLeaf.openFile` methods so it can choose a tab before the file opens. Compatibility can vary with third-party plugins that open files through other paths or wrap the same methods. The plugin uses local workspace state and makes no network requests, collects no telemetry, and creates no configuration files.
 
-## 发布
+## Releasing
 
-在测试库中核验文件列表、带标题或块引用的双链、快速切换器、搜索结果、固定标签页、分屏及浮窗。首次发布时，在公开 GitHub 仓库的默认分支保留源代码、`manifest.json`、`versions.json` 和许可证。创建与清单版本一致的 GitHub Release（例如 `1.0.0`），单独上传 `main.js` 和 `manifest.json`。最后将 GitHub 账号绑定到 Obsidian Community，在目录提交仓库。提交前核对插件名称和 ID 的可用性。
+Before publishing, verify file explorer navigation, links to headings and blocks, the quick switcher, search results, pinned tabs, splits, and pop-out windows in a test vault. Keep the source, `manifest.json`, `versions.json`, and license on the public GitHub repository's default branch. Create a GitHub Release with a tag that matches the manifest version, such as `1.0.0`, and attach `main.js` and `manifest.json` as separate files. For the initial submission, check that the plugin name and ID are available, connect your GitHub account to Obsidian Community, and submit the repository there.
 
-[Obsidian 官方提交指南](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin) · [社区插件要求](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins)
+[Obsidian's plugin submission guide](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin) · [Community plugin requirements](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins)
 
-## 作者与许可证
+## Author and license
 
-作者为 zentrix566。项目采用 [MIT 许可证](LICENSE)。
+Created by zentrix566. Licensed under the [MIT License](LICENSE).
