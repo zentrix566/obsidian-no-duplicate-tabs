@@ -44,9 +44,10 @@ function setup(initialPath, ready = true) {
 
   const workspace = Object.assign(Object.create({
     getLeaf(kind) {
-      if (!kind || !active.path && kind === "tab") return active;
+      if ((!kind && !active.pinned) || (!active.path && kind === "tab")) return active;
       const leaf = new WorkspaceLeaf();
       tabs.push(leaf);
+      if (!kind) active = leaf;
       return leaf;
     },
   }), {
@@ -87,6 +88,16 @@ test("the first file fills an empty tab; explicit opens can duplicate it", async
   await workspace.getLeaf("tab").openFile(file);
   await workspace.getLeaf("split", "vertical").openFile(file);
   assert.equal(tabs.length, 3);
+});
+
+test("reusing a pinned file removes the empty destination created by Obsidian", async () => {
+  const { workspace, source, tabs, active } = setup("pinned.md");
+  source.pinned = true;
+  const placeholder = workspace.getLeaf(false);
+  assert.equal(tabs.length, 2);
+  await placeholder.openFile({ path: "pinned.md" });
+  assert.deepEqual(tabs, [source]);
+  assert.equal(active(), source);
 });
 
 test("concurrent requests open a file only once", async () => {

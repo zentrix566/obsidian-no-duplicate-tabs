@@ -32,18 +32,33 @@ export default class NoDuplicateTabsPlugin extends Plugin {
     const originalOpenFile = WorkspaceLeaf.prototype.openFile;
     const ownGetLeaf = Object.getOwnPropertyDescriptor(workspace, "getLeaf");
     const explicitLeaves = new WeakSet<WorkspaceLeaf>();
+    const defaultPlaceholders = new WeakSet<WorkspaceLeaf>();
     const openingLeaves = new Map<WorkspaceLeaf, Promise<void>>();
     const openingFiles = new Map<string, Promise<void>>();
     let enabled = true;
 
     // Remember explicit destinations without changing how Obsidian creates them.
     function getLeaf(this: typeof workspace, kind?: PaneType | boolean, direction?: SplitDirection) {
+      const previousLeaves = new Set<WorkspaceLeaf>();
+      if (enabled && !kind) {
+        this.iterateRootLeaves((leaf) => {
+          previousLeaves.add(leaf);
+        });
+      }
+
       const leaf = kind === "split"
         ? originalSplitLeaf.call(this, kind, direction)
         : originalGetLeaf.call(this, kind);
       if (enabled) {
-        if (kind) explicitLeaves.add(leaf);
-        else explicitLeaves.delete(leaf);
+        if (kind) {
+          explicitLeaves.add(leaf);
+          defaultPlaceholders.delete(leaf);
+        } else {
+          explicitLeaves.delete(leaf);
+          if (!previousLeaves.has(leaf) && leaf.getViewState().type === "empty") {
+            defaultPlaceholders.add(leaf);
+          }
+        }
       }
       return leaf;
     };
@@ -83,6 +98,7 @@ export default class NoDuplicateTabsPlugin extends Plugin {
       }
 
       const created = target !== this && !leaves.has(target);
+      const placeholder = defaultPlaceholders.delete(this) && sourceState.type === "empty";
       const operation = (async () => {
         if (existing && !options?.state) {
           workspace.setActiveLeaf(existing, { focus: true });
@@ -107,6 +123,7 @@ export default class NoDuplicateTabsPlugin extends Plugin {
       } finally {
         openingFiles.delete(path);
         openingLeaves.delete(target);
+        if (placeholder && this.getViewState().type === "empty") this.detach();
         if (created && target.getViewState().type === "empty") target.detach();
       }
     }
