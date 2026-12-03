@@ -50,6 +50,8 @@ Before publishing, verify file explorer navigation, links to headings and blocks
 
 [Obsidian's plugin submission guide](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin) · [Community plugin requirements](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins)
 
+GitHub Actions rebuilds `main.js` from the release tag and attests it after checking that its SHA-256 matches the uploaded asset. To verify a downloaded copy, run `gh attestation verify main.js --repo zentrix566/obsidian-no-duplicate-tabs`.
+
 ## Author and license
 
 Created by zentrix566. Licensed under the [MIT License](LICENSE).

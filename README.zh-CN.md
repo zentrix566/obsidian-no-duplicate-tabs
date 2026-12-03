@@ -48,6 +48,8 @@ npm run build
 
 [Obsidian 官方提交指南](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin) · [社区插件要求](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins)
 
+GitHub Actions 从发布标签重新构建 `main.js`，核对 SHA-256 与发布附件一致后生成构建来源证明。下载附件后，可以运行 `gh attestation verify main.js --repo zentrix566/obsidian-no-duplicate-tabs` 验证。
+
 ## 作者与许可证
 
 作者为 zentrix566。项目采用 [MIT 许可证](LICENSE)。
