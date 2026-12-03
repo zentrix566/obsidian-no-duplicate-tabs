@@ -1,0 +1,19 @@
+{
+  "name": "no-duplicate-tabs",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "lint": "eslint src",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5",
+    "eslint": "^9.39.4",
+    "eslint-plugin-obsidianmd": "^0.4.0",
+    "obsidian": "1.13.0",
+    "typescript": "^5.8.3"
+  }
+}

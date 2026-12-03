@@ -1,0 +1,10 @@
+{
+  "id": "no-duplicate-tabs",
+  "name": "No Duplicate Tabs",
+  "version": "1.0.0",
+  "minAppVersion": "1.13.0",
+  "description": "Open files in new tabs and switch to existing tabs without replacing the current tab.",
+  "author": "zentrix566",
+  "authorUrl": "https://github.com/zentrix566",
+  "isDesktopOnly": true
+}
